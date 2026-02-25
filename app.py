@@ -2,6 +2,7 @@ import gradio as gr
 import hashlib
 from typing import List, Dict
 import os
+import time
 
 from document_processor.file_handler import DocumentProcessor
 from retriever.builder import RetrieverBuilder
@@ -169,11 +170,18 @@ def main():
                         "file_hashes": current_hashes,
                         "retriever": retriever
                     })
-                
+                # START Timer
+                rag_start = time.time()
                 result = workflow.full_pipeline(
                     question=question_text,
                     retriever=state["retriever"]
                 )
+                # Eng Timer
+                rag_end = time.time()
+                rag_latency = rag_end - rag_start
+                logger.info(f"Total RAG Latency: {rag_latency:.3f} seconds")
+                verification_report = result["verification_report"]
+                verification_report += f"\n\n⏱ RAG Latency: {rag_latency:.3f} sec"
                 
                 return result["draft_answer"], result["verification_report"], state
                     
